@@ -618,7 +618,7 @@ function plugins.toggleterm()
         "akinsho/toggleterm.nvim",
         version = "*",
         opts = {
-            size = 40,
+            size = 120,
             open_mapping = [[<leader>tt]],
             direction = "vertical",
         },
