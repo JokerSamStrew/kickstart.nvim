@@ -1114,23 +1114,23 @@ require('lazy').setup({
     -- Or use telescope!
     -- In normal mode type `<space>sh` then write `lazy.nvim-plugin`
     -- you can continue same window with `<space>sr` which resumes last telescope search
-    plugins.leetcode(),
+    -- plugins.leetcode(),
+    -- plugins.venv_selector(),
     plugins.neoformat(),
     plugins.harpoon(),
     plugins.langmapper(),
     plugins.nvim_surround(),
     plugins.vim_fugitive(),
     plugins.vim_dadbod_ui(),
-    plugins.venv_selector(),
     plugins.nvim_treesitter_context(),
     plugins.nvim_emmet(),
     plugins.blink_cmp_rg(),
     plugins.gitlab(),
     plugins.fm_nvim(),
-    plugins.minuet_ai(),
     plugins.dooing(),
     plugins.opencode(),
     plugins.markdown_preview(),
+    plugins.toggleterm(),
 }, {
     ui = {
         -- If you are using a Nerd Font: set icons to an empty table which will use the

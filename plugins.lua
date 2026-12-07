@@ -604,13 +604,23 @@ end
 
 function plugins.markdown_preview()
     return {
-        {
-            'MeanderingProgrammer/render-markdown.nvim',
-            ft = { 'markdown' },
-            opts = {},
-            keys = {
-                { '<leader>mp', '<cmd>RenderMarkdown toggle<cr>', desc = 'Toggle Markdown preview' },
-            },
+        'MeanderingProgrammer/render-markdown.nvim',
+        ft = { 'markdown' },
+        opts = {},
+        keys = {
+            { '<leader>mp', '<cmd>RenderMarkdown toggle<cr>', desc = 'Toggle Markdown preview' },
+        },
+    }
+end
+
+function plugins.toggleterm()
+    return {
+        "akinsho/toggleterm.nvim",
+        version = "*",
+        opts = {
+            size = 40,
+            open_mapping = [[<leader>tt]],
+            direction = "vertical",
         },
     }
 end
