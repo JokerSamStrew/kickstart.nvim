@@ -318,6 +318,8 @@ require('lazy').setup({
                         'node_modules/.*',
                         '%.lock',
                         '^.git/',
+                        '^.venv/',
+                        '^__pycache__/.*',
                     },
                 },
                 -- You can put your default mappings / updates / etc. in here
