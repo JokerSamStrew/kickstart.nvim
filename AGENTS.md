@@ -1,6 +1,14 @@
 # AGENTS.md
 
-Personal Neovim configuration (fork of [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim)). This is a config, not a library: no build, test, lint, or CI pipeline exists. Code is plain Lua run only by Neovim on startup. Verification is manual: `nvim --headless +qa` as a smoke test (startup errors surface), `:checkhealth` for plugin/server status, and stylua for Lua formatting.
+Personal Neovim configuration (fork of [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim)). This is a config, not a library: no build, test, lint, or CI pipeline exists. Code is plain Lua run only by Neovim on startup.
+
+## Verify after any change
+
+Run `./verify.sh` (requires only `nvim`). It exits non-zero on any problem:
+1. Parse-checks every `.lua` file (syntax only).
+2. Boots **this repo** as the config headless (via a temp `XDG_CONFIG_HOME`, so it checks the repo even when `~/.config/nvim` differs) and force-loads every plugin's config, reporting errors from `init.lua`, plugin configs, or the boot sequence.
+
+It will not catch: LSP-server/formatting runtime failures (they need files + LSP attached), external tools (pg_format/prettier/vifm), or GitLab/network actions. For those, open `nvim` and use `:checkhealth`.
 
 ## Load order — read before editing
 
