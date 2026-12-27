@@ -17,7 +17,7 @@ It will not catch: LSP-server/formatting runtime failures (they need files + LSP
 ## Load order — read before editing
 
 1. `init.lua` requires `config_func.lua` and calls `setup_options()` **before** plugins load (leader key, langmap, options, auto-save autocmd).
-2. `lazy.setup(...)`: inline plugin specs live in `init.lua`; extended specs come from `plugins.lua` **factory functions called explicitly** at the end of the setup list (lines ~1121-1135 in `init.lua`).
+2. `lazy.setup(...)`: inline plugin specs live in `init.lua`; extended specs come from `plugins.lua` **factory functions called explicitly** at the end of the setup list (lines ~944-958 in `init.lua`).
 3. After `lazy.setup`, `config_func.lua` runs `setup_custom_snippets()`, `setup_custom_commands()`, `setup_keymaps()`.
 
 The explicit `plugins.name()` call list is the source of truth for which `plugins.lua` factories are active.
@@ -26,14 +26,9 @@ The explicit `plugins.name()` call list is the source of truth for which `plugin
 
 **Active** factories in `plugins.lua`: `neoformat`, `harpoon`, `langmapper`, `nvim_surround`, `vim_fugitive`, `vim_dadbod_ui`, `nvim_treesitter_context`, `nvim_emmet`, `blink_cmp_rg`, `gitlab`, `fm_nvim`, `dooing`, `opencode`, `markdown_preview`, `toggleterm`.
 
-**Defined but NOT called** — editing them changes nothing:
-- `plugins.minuet_ai()` (Ollama FIM autocomplete) — not invoked; its blink.cmp source is also commented out of the `default` source list.
-- `plugins.leetcode()`, `plugins.venv_selector()` — commented out in `init.lua` (so `<leader>vs` is inert).
-
 **Not loaded either:**
 - `lua/custom/plugins/` — exists but the `{ import = 'custom.plugins' }` line in `init.lua` is commented out.
-- `lua/kickstart/plugins/debug.lua` (DAP) and `autoformat.lua` — templates, not imported; conform.nvim handles formatting.
-- `nvim-treesitter` — commented out in `init.lua` (only `nvim-treesitter-context` config remains).
+- `lua/kickstart/plugins/debug.lua` (DAP) and `autoformat.lua` — upstream templates, never imported; conform.nvim handles formatting. (Could not be deleted in this sandbox; remove them when you can.)
 
 ## Files
 
@@ -46,7 +41,7 @@ The explicit `plugins.name()` call list is the source of truth for which `plugin
 
 - Lua is formatted with **stylua** per `.stylua.toml` (column_width 160, 2-space indent, single quotes). In Neovim, Lua buffers are auto-formatted with stylua on save via conform (save-formatting is disabled only for `c`, `cpp`, `js`, `html`, `htmldjango`), so keep edits stylua-clean or the formatter will fight you. `<leader>ff` formats manually; `<leader>nf` runs Neoformat (SQL `pg_format`, JS/CSS/json `prettier`).
 - To add an LSP server: add a key to the `servers` table inside the `nvim-lspconfig` `config` function in `init.lua`. It is auto-installed by mason-tool-installer (`ensure_installed` = server keys + `stylua`).
-- blink.cmp's active `default` source list is `lsp, path, snippets, buffer, lazydev, ripgrep_words`. The `minuet` and `ripgrep_expressions` providers are fully configured but commented out of `default`; enabling them needs editing that list (and Ollama for minuet).
+- blink.cmp's active `default` source list is `lsp, path, snippets, buffer, lazydev, ripgrep_words` (plus the `ripgrep_words` provider in `init.lua`).
 
 ## Keymaps that override defaults — don't collide
 
@@ -62,9 +57,8 @@ SQL keymaps run/select SQL via dadbod; the shared selection logic lives in `util
 ## Gotchas
 
 - **Auto-save**: a `BufLeave` autocmd writes buffers automatically for `*.html|py|js|lua|sql|txt` (skips readonly/`nomodifiable`). Beware when scripting by hand.
-- **macOS-specific bits**: `utils.open_selection()` runs `open <selection>` (the `xdg-open` Linux line is commented out), and `:GenCommitMessage` runs `/Users/Semen/.pyenv/versions/diffsense/bin/python` with `$SCRIPTS_PATH/generate_commit_message.py`. These fail unless rewritten for the current platform; `:GenCommitMessage` also needs `$SCRIPTS_PATH` set.
+- **Platform bits**: `utils.open_selection()` (`<leader>fx`) uses `open` on macOS and `xdg-open` elsewhere. `:GenCommitMessage` is only registered where the macOS interpreter `/Users/Semen/.pyenv/versions/diffsense/bin/python` exists, and needs `$SCRIPTS_PATH/generate_commit_message.py`; on this Linux box the command simply doesn't exist.
 - **Langmap**: Russian↔English remap is configured in `setup_options()` — keybindings behave differently while Russian (Cyrillic) input is active.
-- **minuet** (if re-enabled) expects Ollama serving `qwen2.5-coder:7b` at `http://localhost:11434/v1/completions`.
 - **gitlab.nvim** builds a Go binary on plugin update (`build = require('gitlab.server').build(true)`) and needs GitLab auth before any `GitLab*` command works.
 
 ## Reference (short)

@@ -1,69 +1,5 @@
 -- =====================================================================
--- Kickstart.nvim - Modular Neovim Configuration
--- Based on https://github.com/nvim-lua/kickstart.nvim
--- =====================================================================
---
--- What is Kickstart?
---
---   Kickstart.nvim is *not* a distribution.
---
---   Kickstart.nvim is a starting point for your own configuration.
---     The goal is that you can read every line of code, top-to-bottom, understand
---     what your configuration is doing, and modify it to suit your needs.
---
---   Once you've done that, you can start exploring, configuring and tinkering to
---   make Neovim your own! That might mean leaving Kickstart just the way it is for a while
---   or immediately breaking it into modular pieces. It's up to you!
---
---   If you don't know anything about Lua, I recommend taking some time to read through
---   a guide. One possible example which will only take 10-15 minutes:
---     - https://learnxinyminutes.com/docs/lua/
---
---   After understanding a bit more about Lua, you can use `:help lua-guide` as a
---   reference for how Neovim integrates Lua.
---   - :help lua-guide
---   - (or HTML version): https://neovim.io/doc/user/lua-guide.html
---
--- Kickstart Guide:
---   TODO: The very first thing you should do is to run the command `:Tutor` in Neovim.
---
---   If you don't know what this means, type the following:
---     - <escape key>
---     - :
---     - Tutor
---     - <enter key>
---
---   (If you already know the Neovim basics, you can skip this step.)
---
---   Once you've completed that, you can continue working through **AND READING** the rest
---   of the kickstart init.lua.
---
---   Next, run AND READ `:help`.
---     This will open up a help window with some basic information
---     about reading, navigating and searching the builtin help documentation.
---
---     This should be the first place you go to look when you're stuck or confused
---     with something. It's one of my favorite Neovim features.
---
---     MOST IMPORTANTLY, we provide a keymap "<space>sh" to [s]earch the [h]elp documentation,
---     which is very useful when you're not exactly sure of what you're looking for.
---
---   I have left several `:help X` comments throughout the init.lua
---     These are hints about where to find more information about the relevant settings,
---     plugins or Neovim features used in Kickstart.
---
---    NOTE: Look for lines like this
---
---     Throughout the file. These are for you, the reader, to help you understand what is happening.
---     Feel free to delete them once you know what you're doing, but they should serve as a guide
---     for when you are first encountering a few different constructs in your Neovim config.
---
--- If you experience any errors while trying to install kickstart, run `:checkhealth` for more info.
---
--- I hope you enjoy your Neovim journey,
--- - TJ
---
--- P.S. You can delete this when you're done too. It's your config now! :)
+-- Personal Neovim config (fork of kickstart.nvim). See AGENTS.md.
 -- =====================================================================
 
 local config_dir = vim.fn.stdpath 'config'
@@ -690,12 +626,10 @@ require('lazy').setup({
                     init_options = {
                         ---@type table<string, string>
                         includeLanguages = {
-                            includeLanguages = {
-                                ejs = 'html',
-                                vue = 'html',
-                                js = 'javascript',
-                                ts = 'typescript',
-                            },
+                            ejs = 'html',
+                            vue = 'html',
+                            js = 'javascript',
+                            ts = 'typescript',
                         },
                         --- @type string[]
                         excludeLanguages = {},
@@ -886,8 +820,6 @@ require('lazy').setup({
 
             sources = {
                 default = { 'lsp', 'path', 'snippets', 'buffer', 'lazydev', 'ripgrep_words' },
-                -- default = { 'lsp', 'path', 'snippets', 'buffer', 'lazydev', 'ripgrep', 'minuet' },
-                -- default = { 'lsp', 'path', 'snippets', 'buffer', 'lazydev', 'minuet' },
                 providers = {
                     buffer = {
                         name = 'buffer',
@@ -898,16 +830,6 @@ require('lazy').setup({
                         },
                     },
                     lazydev = { module = 'lazydev.integrations.blink', score_offset = 100 },
-                    -- other sources
-                    minuet = {
-                        name = 'minuet',
-                        module = 'minuet.blink',
-                        async = true,
-                        -- Should match minuet.config.request_timeout * 1000,
-                        -- since minuet.config.request_timeout is in seconds
-                        score_offset = 100, -- Gives minuet higher priority among suggestions
-                        timeout_ms = 10,
-                    },
                     ripgrep_words = {
                         module = 'blink-cmp-rg',
                         name = 'rgw',
@@ -919,7 +841,9 @@ require('lazy').setup({
                             get_command = function(context, prefix)
                                 local ext = vim.fn.expand('%:e')
                                 local root = vim.fs.root(0, '.git') or vim.fn.getcwd()
-                                return {
+                                -- Skip the extension glob when the file has none (e.g. Makefile), so the source still works.
+                                local glob = ext ~= '' and { '--glob', '*.' .. ext } or {}
+                                return vim.tbl_flatten({
                                     'rg',
                                     '--no-config',
                                     '--json',
@@ -927,58 +851,19 @@ require('lazy').setup({
                                     '--ignore-case',
                                     '--max-count',
                                     '1',
-                                    '--glob',
-                                    '*.' .. ext,
+                                    glob,
                                     '--',
                                     prefix .. '[\\w_-]+$',
                                     root,
-                                }
+                                })
                             end,
-                            score_offset = 500, -- Gives minuet higher priority among suggestions
+                            score_offset = 500, -- Gives word completion higher priority among suggestions
                             prefix_min_len = 2,
                             prefix_max_len = 6,
                             timeout_ms = 10,
 
                             get_prefix = function(context)
                                 return context.line:sub(1, context.cursor[2]):match('[%w_-]+$') or ''
-                            end,
-                        },
-                    },
-                    ripgrep_expressions = {
-                        module = 'blink-cmp-rg',
-                        name = 'rge',
-                        -- options below are optional, these are the default values
-                        ---@type blink-cmp-rg.Options
-                        opts = {
-                            -- `min_keyword_length` only determines whether to show completion items in the menu,
-                            -- not whether to trigger a search. And we only has one chance to search.
-                            get_command = function(context, prefix)
-                                local ext = vim.fn.expand('%:e')
-                                local root = vim.fs.root(0, '.git') or vim.fn.getcwd()
-                                return {
-                                    'rg',
-                                    '--no-config',
-                                    '--json',
-                                    '--trim',
-                                    '--word-regexp',
-                                    '--ignore-case',
-                                    '--max-count',
-                                    '2',
-                                    '--glob',
-                                    '*.' .. ext,
-                                    '--',
-                                    prefix .. '.*$',
-                                    root,
-                                }
-                            end,
-                            score_offset = 50, -- Gives minuet higher priority among suggestions
-                            prefix_min_len = 5,
-                            prefix_max_len = 100,
-                            timeout_ms = 1000,
-
-                            get_prefix = function(context)
-                                -- return context.line:sub(1, context.cursor[2]):match '[%w_-]+$' or ''
-                                return context.line:sub(1, context.cursor[2]):gsub('^%s*(.-)%s*$', '%1')
                             end,
                         },
                     },
@@ -1037,13 +922,6 @@ require('lazy').setup({
             --  - ci'  - [C]hange [I]nside [']quote
             require('mini.ai').setup({ n_lines = 500 })
 
-            -- Add/delete/replace surroundings (brackets, quotes, etc.)
-            --
-            -- - saiw) - [S]urround [A]dd [I]nner [W]ord [)]Paren
-            -- - sd'   - [S]urround [D]elete [']quotes
-            -- - sr)'  - [S]urround [R]eplace [)] [']
-            require('mini.surround').setup()
-
             -- Simple and easy statusline.
             --  You could remove this setup call if you don't like it,
             --  and try some other statusline plugin
@@ -1063,61 +941,6 @@ require('lazy').setup({
             --  Check out: https://github.com/echasnovski/mini.nvim
         end,
     },
-    --  { -- Highlight, edit, and navigate code
-    --    'nvim-treesitter/nvim-treesitter',
-    --    build = ':TSUpdate',
-    --    main = 'nvim-treesitter.configs', -- Sets main module to use for opts
-    --    -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-    --    opts = {
-    --      ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'sql' },
-    --      -- Autoinstall languages that are not installed
-    --      auto_install = true,
-    --      highlight = {
-    --        enable = true,
-    --        disable = { 'sql' },
-    --        -- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
-    --        --  If you are experiencing weird indenting issues, add the language to
-    --        --  the list of additional_vim_regex_highlighting and disabled languages for indent.
-    --        additional_vim_regex_highlighting = { 'ruby' },
-    --      },
-    --      indent = { enable = true, disable = { 'ruby' } },
-    --    },
-    --   -- There are additional nvim-treesitter modules that you can use to interact
-    --   -- with nvim-treesitter. You should go explore a few and see what interests you:
-    --   --
-    --   --    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
-    --   --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
-    --   --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
-    -- },
-
-    -- The following comments only work if you have downloaded the kickstart repo, not just copy pasted the
-    -- init.lua. If you want these files, they are in the repository, so you can just download them and
-    -- place them in the correct locations.
-
-    -- NOTE: Next step on your Neovim journey: Add/Configure additional plugins for Kickstart
-    --
-    --  Here are some example plugins that I've included in the Kickstart repository.
-    --  Uncomment any of the lines below to enable them (you will need to restart nvim).
-    --
-    -- require 'kickstart.plugins.debug',
-    -- require 'kickstart.plugins.indent_line',
-    -- require 'kickstart.plugins.lint',
-    -- require 'kickstart.plugins.autopairs',
-    -- require 'kickstart.plugins.neo-tree',
-    -- require 'kickstart.plugins.gitsigns', -- adds gitsigns recommend keymaps
-
-    -- NOTE: The import below can automatically add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
-    --    This is the easiest way to modularize your config.
-    --
-    --  Uncomment the following line and add your plugins to `lua/custom/plugins/*.lua` to get going.
-    -- { import = 'custom.plugins' },
-    --
-    -- For additional information with loading, sourcing and examples see `:help lazy.nvim-🔌-plugin-spec`
-    -- Or use telescope!
-    -- In normal mode type `<space>sh` then write `lazy.nvim-plugin`
-    -- you can continue same window with `<space>sr` which resumes last telescope search
-    -- plugins.leetcode(),
-    -- plugins.venv_selector(),
     plugins.neoformat(),
     plugins.harpoon(),
     plugins.langmapper(),

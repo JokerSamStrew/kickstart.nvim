@@ -13,64 +13,8 @@ function plugins.dooing()
     return {
         'atiladefreitas/dooing',
         config = function()
-            require('dooing').setup {
-                vim.keymap.set('n', '<leader>D', ':Dooing<CR>', { desc = '[D]ooing' }),
-            }
-        end,
-    }
-end
-
--- =====================================================================
--- AI Autocomplete (Minuet)
--- Uses Ollama for local FIM (Fill-In-the-Middle) completion
--- =====================================================================
-function plugins.minuet_ai()
-    return {
-        'milanglacier/minuet-ai.nvim',
-        config = function()
-            require('minuet').setup {
-                provider = 'openai_fim_compatible',
-                -- provider = 'openai_compatible',
-                n_completions = 1, -- recommend for local model for resource saving
-                -- I recommend beginning with a small context window size and incrementally
-                -- expanding it, depending on your local computing power. A context window
-                -- of 512, serves as an good starting point to estimate your computing
-                -- power. Once you have a reliable estimate of your local computing power,
-                -- you should adjust the context window to a larger value.
-                -- context_window = 512,
-                context_window = 128,
-                provider_options = {
-                    openai_fim_compatible = {
-                        -- For Windows users, TERM may not be present in environment variables.
-                        -- Consider using APPDATA instead.
-                        api_key = 'TERM',
-                        name = 'Ollama',
-                        -- end_point = 'http://localhost:8989/v1/completions',
-                        -- model = 'mistral:text',
-                        end_point = 'http://localhost:11434/v1/completions',
-                        model = 'qwen2.5-coder:7b',
-                        optional = {
-                            max_tokens = 3,
-                            top_k = 3,
-                            temperature = 1,
-                            top_p = 0.85,
-                        },
-                    },
-                    openai_compatible = {
-                        -- For Windows users, TERM may not be present in environment variables.
-                        -- Consider using APPDATA instead.
-                        api_key = function()
-                            return 'osaurus'
-                        end,
-                        name = 'Osaurus',
-                        end_point = 'http://127.0.0.1:8080/v1/chat/completions',
-                        model = 'deepseek-coder-v2-lite-instruct-4bit-awq',
-                        optional = {
-                            max_tokens = 56,
-                        },
-                    },
-                },
-            }
+            vim.keymap.set('n', '<leader>D', ':Dooing<CR>', { desc = '[D]ooing' })
+            require('dooing').setup {}
         end,
     }
 end
@@ -156,7 +100,7 @@ function plugins.fm_nvim()
                 },
 
                 -- Path to broot config
-                broot_conf = vim.fn.stdpath 'data' .. '/site/pack/packer/start/fm-nvim/assets/broot_conf.hjson',
+                broot_conf = vim.fn.stdpath 'data' .. '/lazy/fm-nvim/assets/broot_conf.hjson',
             }
 
             vim.keymap.set('n', '<leader>V', ':Vifm<CR>', { desc = '[V]ifm' })
@@ -286,26 +230,6 @@ function plugins.opencode()
                 },
             }
         end,
-    }
-end
-
--- =====================================================================
--- LeetCode Platform Integration
--- =====================================================================
-function plugins.leetcode()
-    return {
-        'kawre/leetcode.nvim',
-        build = ':TSUpdate html', -- if you have `nvim-treesitter` installed
-        dependencies = {
-            -- include a picker of your choice, see picker section for more details
-            'nvim-lua/plenary.nvim',
-            'MunifTanjim/nui.nvim',
-        },
-        lazy = 'leetcode.nvim' ~= vim.fn.argv(0, -1),
-        opts = {
-            arg = 'leetcode.nvim',
-            lang = 'javascript',
-        },
     }
 end
 
@@ -465,26 +389,6 @@ function plugins.vim_dadbod_ui()
                 -- vim.cmd('\'<,\'>DB')
             end, { noremap = true, silent = true, desc = 'Select [s]ql [e]xpression' })
         end,
-    }
-end
-
--- =====================================================================
--- Python Virtual Environment Selector
--- =====================================================================
-function plugins.venv_selector()
-    return {
-        'linux-cultist/venv-selector.nvim',
-        dependencies = {
-            'neovim/nvim-lspconfig',
-            'mfussenegger/nvim-dap',
-            'mfussenegger/nvim-dap-python', --optional
-            { 'nvim-telescope/telescope.nvim', branch = '0.1.x', dependencies = { 'nvim-lua/plenary.nvim' } },
-        },
-        lazy = false,
-        branch = 'regexp', -- This is the regexp branch, use this for the new version
-        keys = {
-            { '<leader>vs', '<cmd>VenvSelect<cr>' },
-        },
     }
 end
 

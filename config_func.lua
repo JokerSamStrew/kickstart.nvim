@@ -45,10 +45,6 @@ function config_func.setup_options()
     vim.opt.softtabstop = 4
     vim.opt.expandtab = true
 
-    -- Encoding
-    vim.opt.encoding = 'utf-8'
-    vim.opt.fileencodings = { 'utf-8' }
-
     -- fugitive git status pane
     vim.opt.splitbelow = true
 
@@ -242,9 +238,13 @@ end
 -- Custom Commands
 -- =====================================================================
 function config_func.setup_custom_commands()
-    vim.api.nvim_create_user_command('GenCommitMessage', function()
-        vim.cmd('r! /Users/Semen/.pyenv/versions/diffsense/bin/python $SCRIPTS_PATH/generate_commit_message.py')
-    end, {})
+    -- Only define where the macOS interpreter actually exists; on other machines the command would just error.
+    local gen_py = '/Users/Semen/.pyenv/versions/diffsense/bin/python'
+    if vim.fn.executable(gen_py) == 1 then
+        vim.api.nvim_create_user_command('GenCommitMessage', function()
+            vim.cmd('r! ' .. gen_py .. ' $SCRIPTS_PATH/generate_commit_message.py')
+        end, {})
+    end
 end
 
 -- =====================================================================

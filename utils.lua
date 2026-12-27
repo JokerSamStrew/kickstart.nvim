@@ -1,7 +1,7 @@
 local utils = {}
 
 function utils.open_selection()
-    vim.cmd 'normal! <E>'
+    vim.cmd 'normal! <Esc>'
 
     local function trim(s)
         return s:match '^%s*(.-)%s*$' or ''
@@ -23,9 +23,8 @@ function utils.open_selection()
     local open_object = region_to_text(r)
 
     if open_object ~= '' then
-        -- os.execute("xdg-open " .. vim.fn.shellescape(url))  -- For Linux
-        os.execute('open ' .. vim.fn.shellescape(open_object) .. ' 2>/dev/null') -- For macOS
-        -- os.execute("start " .. vim.fn.shellescape(url))  -- For Windows
+        local opener = vim.fn.has('mac') == 1 and 'open' or 'xdg-open'
+        os.execute(opener .. ' ' .. vim.fn.shellescape(open_object) .. ' 2>/dev/null')
     else
         print 'Empty selection'
     end
