@@ -2,6 +2,10 @@
 
 Personal Neovim configuration (fork of [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim)). This is a config, not a library: no build, test, lint, or CI pipeline exists. Code is plain Lua run only by Neovim on startup.
 
+## First-time setup on a new machine
+
+Run `./setup.sh`: it symlinks this repo to the Neovim config path (`~/.config/nvim`, backing up any existing config first), installs/updates all plugins via `Lazy! sync`, then runs `./verify.sh`. Safe to re-run.
+
 ## Verify after any change
 
 Run `./verify.sh` (requires only `nvim`). It exits non-zero on any problem:
