@@ -57,7 +57,7 @@ SQL keymaps run/select SQL via dadbod; the shared selection logic lives in `util
 ## Gotchas
 
 - **Auto-save**: a `BufLeave` autocmd writes buffers automatically for `*.html|py|js|lua|sql|txt` (skips readonly/`nomodifiable`). Beware when scripting by hand.
-- **Platform bits**: `utils.open_selection()` (`<leader>fx`) uses `open` on macOS and `xdg-open` elsewhere. `:GenCommitMessage` is only registered where the macOS interpreter `/Users/Semen/.pyenv/versions/diffsense/bin/python` exists, and needs `$SCRIPTS_PATH/generate_commit_message.py`; on this Linux box the command simply doesn't exist.
+- **Platform bits**: `utils.open_selection()` (`<leader>fx`) uses `open` on macOS and `xdg-open` elsewhere. `:GenCommitMessage` reads the staged `git diff --cached` plus the repo's commit template (`git config commit.template`) and POSTs them to an OpenAI-compatible endpoint via `curl`; its `endpoint`/`model`/`api_key` are read from the private file `~/.config/gen_commit.json` (kept outside this repo — never commit a key).
 - **Langmap**: Russian↔English remap is configured in `setup_options()` — keybindings behave differently while Russian (Cyrillic) input is active.
 - **gitlab.nvim** builds a Go binary on plugin update (`build = require('gitlab.server').build(true)`) and needs GitLab auth before any `GitLab*` command works.
 

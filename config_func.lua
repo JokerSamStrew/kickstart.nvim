@@ -238,13 +238,74 @@ end
 -- Custom Commands
 -- =====================================================================
 function config_func.setup_custom_commands()
-    -- Only define where the macOS interpreter actually exists; on other machines the command would just error.
-    local gen_py = '/Users/Semen/.pyenv/versions/diffsense/bin/python'
-    if vim.fn.executable(gen_py) == 1 then
-        vim.api.nvim_create_user_command('GenCommitMessage', function()
-            vim.cmd('r! ' .. gen_py .. ' $SCRIPTS_PATH/generate_commit_message.py')
-        end, {})
-    end
+    local gen_commit_file = (vim.env.XDG_CONFIG_HOME or vim.fn.expand('~/.config')) .. '/gen_commit.json'
+
+    vim.api.nvim_create_user_command('GenCommitMessage', function()
+        -- Read the private OpenAI-compatible config each time so edits apply without restarting nvim.
+        local ok, gen_commit = false
+        if vim.fn.filereadable(gen_commit_file) == 1 then
+            ok, gen_commit = pcall(vim.json.decode, table.concat(vim.fn.readfile(gen_commit_file), '\n'))
+        end
+        if not ok or not gen_commit or not gen_commit.endpoint then
+            vim.notify('GenCommitMessage: create ' .. gen_commit_file .. ' as {"endpoint": "...", "model": "...", "api_key": "..."}', vim.log.levels.ERROR)
+            return
+        end
+        -- Only staged changes: those are what gets committed.
+        local diff = vim.fn.system('git diff --cached')
+        if vim.v.shell_error ~= 0 or diff == '' then
+            vim.notify('GenCommitMessage: no staged changes', vim.log.levels.WARN)
+            return
+        end
+        -- Collect the repo's commit template (git config commit.template), minus its # comments.
+        local tpl_path = vim.trim(vim.fn.system('git config --get commit.template'))
+        if tpl_path:sub(1, 1) == '~' then
+            tpl_path = vim.fn.expand(tpl_path)
+        end
+        local template = {}
+        if tpl_path ~= '' and vim.fn.filereadable(tpl_path) == 1 then
+            template = vim.tbl_filter(function(line)
+                return not line:match('^#')
+            end, vim.fn.readfile(tpl_path))
+        end
+        if #diff > 32000 then
+            diff = diff:sub(1, 32000) .. '\n... (truncated)'
+        end
+        local prompt = 'Write a single-line conventional commit message for the diff below, '
+            .. 'with only a type from this template:\n' .. table.concat(template, '\n')
+            .. '\n\nReturn only the commit message — no quotes, no explanation.\n\nDiff:\n' .. diff
+        local payload = vim.json.encode({
+            model = gen_commit.model,
+            temperature = 0.4,
+            messages = {
+                { role = 'system', content = 'You write concise conventional git commit messages.' },
+                { role = 'user', content = prompt },
+            },
+        })
+        -- Configured value is the OpenAI-compatible base URL (e.g. http://host:1234/v1); chat lives at /chat/completions.
+        local url = gen_commit.endpoint
+        if not url:match('/chat/completions$') then
+            url = url .. '/chat/completions'
+        end
+        local curl_args = { 'curl', '-sS', '-m', '30', url, '-H', 'Content-Type: application/json' }
+        -- Local servers (empty api_key) take no auth; only send a key when one is set.
+        if gen_commit.api_key and gen_commit.api_key ~= '' then
+            table.insert(curl_args, '-H')
+            table.insert(curl_args, 'Authorization: Bearer ' .. gen_commit.api_key)
+        end
+        table.insert(curl_args, '-d')
+        table.insert(curl_args, payload)
+        local response = vim.fn.system(curl_args)
+        local ok, decoded = pcall(vim.json.decode, response)
+        local message = vim.v.shell_error == 0 and ok and decoded.choices and decoded.choices[1]
+            and decoded.choices[1].message and decoded.choices[1].message.content
+        if not message then
+            vim.notify('GenCommitMessage: request failed: ' .. response, vim.log.levels.ERROR)
+            return
+        end
+        vim.fn.append(vim.fn.line('.'), vim.tbl_filter(function(line)
+            return line ~= ''
+        end, vim.split(message, '\n')))
+    end, {})
 end
 
 -- =====================================================================
