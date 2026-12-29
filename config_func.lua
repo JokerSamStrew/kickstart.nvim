@@ -326,6 +326,18 @@ function config_func.setup_keymaps()
     -- Save file keymap
     vim.keymap.set('n', '<Leader>fs', '<cmd>w<cr>')
 
+    -- Copy current buffer path to system clipboard
+    vim.keymap.set('n', '<Leader>fa', function()
+        local path = vim.fn.expand('%:p')
+        vim.fn.setreg('+', path)
+        vim.notify(path)
+    end, { desc = 'Copy absolute file path' })
+    vim.keymap.set('n', '<Leader>fr', function()
+        local path = vim.fn.expand('%:.')
+        vim.fn.setreg('+', path)
+        vim.notify(path)
+    end, { desc = 'Copy relative file path' })
+
     -- Open selection (macOS `open` command)
     vim.keymap.set('v', '<Leader>fx', utils.open_selection, { noremap = true })
 
