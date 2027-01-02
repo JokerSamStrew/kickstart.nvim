@@ -240,7 +240,11 @@ end
 function config_func.setup_custom_commands()
     local gen_commit_file = (vim.env.XDG_CONFIG_HOME or vim.fn.expand('~/.config')) .. '/gen_commit.json'
 
-    vim.api.nvim_create_user_command('GenCommitMessage', function()
+    vim.api.nvim_create_user_command('GenCommitMessage', function(opts)
+        local timeout = tonumber(opts.args)
+        if not timeout or timeout <= 0 then
+            timeout = 30
+        end
         -- Read the private OpenAI-compatible config each time so edits apply without restarting nvim.
         local ok, gen_commit = false
         if vim.fn.filereadable(gen_commit_file) == 1 then
@@ -286,7 +290,7 @@ function config_func.setup_custom_commands()
         if not url:match('/chat/completions$') then
             url = url .. '/chat/completions'
         end
-        local curl_args = { 'curl', '-sS', '-m', '30', url, '-H', 'Content-Type: application/json' }
+        local curl_args = { 'curl', '-sS', '-m', tostring(timeout), url, '-H', 'Content-Type: application/json' }
         -- Local servers (empty api_key) take no auth; only send a key when one is set.
         if gen_commit.api_key and gen_commit.api_key ~= '' then
             table.insert(curl_args, '-H')
@@ -305,7 +309,7 @@ function config_func.setup_custom_commands()
         vim.fn.append(vim.fn.line('.'), vim.tbl_filter(function(line)
             return line ~= ''
         end, vim.split(message, '\n')))
-    end, {})
+    end, { nargs = '?', desc = 'Generate commit message (optional curl timeout in seconds, default 30)' })
 end
 
 -- =====================================================================
